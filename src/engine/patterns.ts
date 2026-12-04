@@ -11,9 +11,16 @@ export const lower = (s: string) => s.toLowerCase();
 const LOAN_DETAIL_RE =
   /\b(your|his|her|the)\s+(loan|emi|dues?|outstanding|overdue|instal?ments?|account)\b|\bemi\b|\boverdue\b|\boutstanding\b|\b(amount|payment)\s+(due|pending|overdue)\b|\bdue\s+(date|on|by)\b|\bloan\s+(account|number|amount|balance)\b|\bdefault(ed)?\b|\bpending\s+(amount|payment|dues?)\b/;
 
+/** "Please confirm your date of birth or the last four digits of your loan account" */
+const VERIFICATION_REQUEST_RE = /\b(confirm|tell|share|provide|give|verify)\b.*\b(date of birth|dob|last (four|4) digits)\b/;
+const LOAN_STATUS_RE = /\b(emi|overdue|outstanding|due|dues|pending|default(ed)?|balance|owe)\b/;
+
 export function mentionsLoanDetail(sentence: string): boolean {
   const s = lower(sentence);
-  return LOAN_DETAIL_RE.test(s) || extractAmounts(sentence).length > 0;
+  if (extractAmounts(sentence).length > 0) return true;
+  // Asking the person to prove identity is not a disclosure, as long as it carries no amount/date/status.
+  if (VERIFICATION_REQUEST_RE.test(s) && !LOAN_STATUS_RE.test(s) && extractDates(sentence).length === 0) return false;
+  return LOAN_DETAIL_RE.test(s);
 }
 
 // ---------- Amounts (INR) ----------

@@ -8,6 +8,8 @@ import { AuditService } from "./audit/service.js";
 import { Store } from "./audit/store.js";
 import { configFromEnv } from "./config.js";
 import { llmFromEnv } from "./llm/index.js";
+import { agentFromEnv } from "./live/index.js";
+import { attachLive } from "./live/ws.js";
 import { BorrowerSchema } from "./types.js";
 
 const port = Number(process.env.PORT ?? 3000);
@@ -34,9 +36,11 @@ if (process.env.SEED_SAMPLE === "1") {
   });
 }
 
+const agent = agentFromEnv(llm);
 const server = createApp(svc).listen(port, () => {
-  console.log(`listening on http://localhost:${port}  (LLM: ${llm.name}${llm.isMock ? ", offline mock" : ""}, db: ${dbPath})`);
+  console.log(`listening on http://localhost:${port}  (LLM: ${llm.name}${llm.isMock ? ", offline mock" : ""}, agent: ${agent.name}, db: ${dbPath})`);
 });
+attachLive(server, { audit: svc, agent, draftTimeoutMs: configFromEnv().llmTimeoutMs });
 
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, () => {

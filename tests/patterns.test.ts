@@ -19,6 +19,11 @@ describe("patterns", () => {
     expect(mentionsLoanDetail("Your EMI is pending")).toBe(true);
     expect(mentionsLoanDetail("Your loan account has dues")).toBe(true);
     expect(mentionsLoanDetail("Am I speaking with Ravi Kumar?")).toBe(false);
+    // identity request is not a disclosure (regression) ...
+    expect(mentionsLoanDetail("Could you confirm your date of birth or the last four digits of your loan account?")).toBe(false);
+    // ... unless it smuggles a detail in
+    expect(mentionsLoanDetail("Confirm your date of birth so we can discuss your overdue EMI.")).toBe(true);
+    expect(mentionsLoanDetail("Confirm the last 4 digits of your loan of Rs. 45000.")).toBe(true);
   });
   it("parses preferred call windows", () => {
     expect(parsePreferredWindow("please call me after 6 pm")).toEqual({ startHour: 18, endHour: 24 });

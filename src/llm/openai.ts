@@ -16,7 +16,7 @@ export class OpenAiCompatibleLlm implements LlmClient {
       body: JSON.stringify({
         model: this.model,
         temperature: 0,
-        response_format: { type: "json_object" },
+        ...(req.json === false ? {} : { response_format: { type: "json_object" } }),
         messages: [
           { role: "system", content: req.system },
           { role: "user", content: req.user },

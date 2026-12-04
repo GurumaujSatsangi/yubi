@@ -5,3 +5,4 @@ data/*.db-*
 .env
 coverage/
 bench-results/raw/
+.claude/

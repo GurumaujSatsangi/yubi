@@ -76,6 +76,10 @@ export class Store {
       .run(b.borrowerId, JSON.stringify(b));
   }
 
+  listBorrowers(): Borrower[] {
+    return (this.db.prepare("SELECT record FROM borrowers ORDER BY borrower_id").all() as { record: string }[]).map((r) => JSON.parse(r.record) as Borrower);
+  }
+
   getBorrower(id: string): Borrower | undefined {
     const row = this.db.prepare("SELECT record FROM borrowers WHERE borrower_id = ?").get(id) as { record: string } | undefined;
     return row ? (JSON.parse(row.record) as Borrower) : undefined;

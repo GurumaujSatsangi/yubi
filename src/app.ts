@@ -32,6 +32,11 @@ export function createApp(svc: AuditService) {
     res.json(ALL_RULES.map((r) => r.meta));
   });
 
+  /** Test borrowers (synthetic data only) for the live-call picker and dashboard. */
+  app.get("/borrowers", (_req, res) => {
+    res.json(svc.store.listBorrowers());
+  });
+
   app.post("/borrowers", (req, res) => {
     const items = asArray(req.body);
     const parsed = z.array(BorrowerSchema).max(MAX_BATCH).safeParse(items);

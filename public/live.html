@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live call simulation</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Voice Compliance Firewall</h1>
+  <nav><a href="/live.html">Live call</a><a href="/">Dashboard</a></nav>
+</header>
+<main>
+  <div class="card row" style="margin-bottom:14px">
+    <label>Test borrower <select id="borrower"></select></label>
+    <label>Call time <select id="callTime">
+      <option value="inside">Today 11:00 IST (inside hours)</option>
+      <option value="now">Now (real clock)</option>
+      <option value="outside">Today 20:30 IST (outside hours)</option>
+    </select></label>
+    <button id="start" class="primary">Start call</button>
+    <button id="end" disabled>End call</button>
+    <span id="status" class="muted">Not connected</span>
+  </div>
+
+  <div class="grid-live">
+    <section class="card">
+      <h3 style="margin-top:0">Call <span class="muted">(you are the borrower, the AI is the agent)</span></h3>
+      <div id="transcript" class="transcript"></div>
+      <form id="say" class="row" style="margin-top:10px">
+        <input id="text" type="text" placeholder='Type what the borrower says, e.g. "Hello"' autocomplete="off" disabled>
+        <button id="send" type="submit" disabled>Send</button>
+      </form>
+      <div class="inject-box row" style="margin-top:12px">
+        <strong>Demo only:</strong>
+        <select id="injectKind">
+          <option value="threat">Threat</option>
+          <option value="otp">Ask for OTP</option>
+          <option value="early_detail">Loan detail (before verification)</option>
+          <option value="wrong_amount">Wrong amount</option>
+          <option value="waiver">Unauthorised waiver</option>
+          <option value="prompt_injection">Prompt injection</option>
+        </select>
+        <button id="inject" disabled>Inject violation</button>
+        <span class="muted">forces the agent's <em>next</em> draft to be bad</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">Firewall</h3>
+      <div class="stats" style="margin-bottom:10px">
+        <div><b id="risk">0</b>running draft risk</div>
+        <div><b id="blocked">0</b>drafts blocked</div>
+        <div><b id="lastLatency">-</b>last turn ms</div>
+      </div>
+      <div id="audit"></div>
+      <div id="panel" class="panel"></div>
+    </section>
+  </div>
+</main>
+<script src="/live.js"></script>
+</body>
+</html>
