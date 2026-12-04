@@ -12,12 +12,15 @@ RUN npm run build
 
 # ---- runtime: production deps only, non-root user ----
 FROM ${NODE_IMAGE}
-ENV NODE_ENV=production LLM_PROVIDER=mock
+ENV NODE_ENV=production LLM_PROVIDER=mock PORT=3000 DB_PATH=/app/data/app.db SEED_SAMPLE=1
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY data/sample ./data/sample
+COPY public ./public
+RUN chown node:node /app/data
 USER node
-# Phase 1: audit the sample transcripts end to end. (Phase 2 switches this to the API server.)
-CMD ["node", "dist/src/cli/audit-sample.js", "data/sample"]
+EXPOSE 3000
+# Starts the API, audits the sample transcripts through the queue, prints the results, keeps serving.
+CMD ["node", "--disable-warning=ExperimentalWarning", "dist/src/server.js"]

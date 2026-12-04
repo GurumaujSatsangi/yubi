@@ -4,7 +4,7 @@ IMAGE ?= voice-compliance-firewall
 .PHONY: run build test typecheck local clean
 
 run: build
-	docker run --rm $(IMAGE)
+	docker run --rm -p 3000:3000 $(IMAGE)
 
 build:
 	docker build -t $(IMAGE) .
@@ -17,7 +17,7 @@ typecheck:
 
 # Same flow without Docker
 local:
-	npm ci && npm run build && node dist/src/cli/audit-sample.js data/sample
+	npm ci && npm run build && SEED_SAMPLE=1 DB_PATH=:memory: npm start
 
 clean:
 	rm -rf dist
