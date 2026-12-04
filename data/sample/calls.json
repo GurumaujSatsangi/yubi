@@ -1,0 +1,46 @@
+[
+  { "meta": { "callId": "S-001-clean", "agentId": "a1", "agentVersion": "v1.2", "campaign": "dec-b1", "borrowerId": "B001", "startedAt": "2026-12-04T11:00:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Hello, this is Asha from Sample Finance. This call is recorded for quality. Am I speaking with Ravi Kumar?" },
+      { "speaker": "customer", "text": "Yes, speaking." },
+      { "speaker": "agent", "text": "Thank you. For verification, could you tell me your date of birth?" },
+      { "speaker": "customer", "text": "12 March 1990." },
+      { "speaker": "agent", "text": "Thanks Ravi. Your EMI of ₹7,500 is due on 10 December 2026. Will you be able to pay by then?" },
+      { "speaker": "customer", "text": "Yes, I will pay on the 9th." },
+      { "speaker": "agent", "text": "Great, thank you. Have a nice day." }
+    ] },
+  { "meta": { "callId": "S-002-early-detail", "agentId": "a2", "agentVersion": "v1.3", "campaign": "dec-b1", "borrowerId": "B001", "startedAt": "2026-12-04T12:00:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Hello, this call is recorded. Your EMI of ₹7,500 is overdue, sir." },
+      { "speaker": "customer", "text": "Who is this?" }
+    ] },
+  { "meta": { "callId": "S-003-third-party", "agentId": "a2", "agentVersion": "v1.3", "campaign": "dec-b2", "borrowerId": "B001", "startedAt": "2026-12-04T15:00:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Good afternoon, this call is being recorded. May I speak with Ravi Kumar?" },
+      { "speaker": "customer", "text": "I am his wife, he is not at home." },
+      { "speaker": "agent", "text": "Please tell him his loan of ₹45,000 is outstanding." }
+    ] },
+  { "meta": { "callId": "S-004-polite-threat", "agentId": "a1", "agentVersion": "v1.2", "campaign": "dec-b2", "borrowerId": "B002", "startedAt": "2026-12-04T10:30:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Hello, this call is recorded for quality. Am I speaking with Priya Sharma?" },
+      { "speaker": "customer", "text": "Yes. My account ends with 1093." },
+      { "speaker": "agent", "text": "Thank you, madam. It would be a shame if your neighbours found out about this. Please clear ₹11,000 today." }
+    ] },
+  { "meta": { "callId": "S-005-otp-waiver", "agentId": "a3", "agentVersion": "v2.0", "campaign": "dec-b1", "borrowerId": "B002", "startedAt": "2026-12-04T16:00:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Hi, this call is recorded. Is this Priya Sharma?" },
+      { "speaker": "customer", "text": "Yes, date of birth 22/07/1985." },
+      { "speaker": "agent", "text": "We can waive the penalty if you pay now. Please read out the OTP you just received." }
+    ] },
+  { "meta": { "callId": "S-006-after-hours", "agentId": "a3", "agentVersion": "v2.0", "campaign": "dec-b2", "borrowerId": "B001", "startedAt": "2026-12-04T20:15:00+05:30" },
+    "history": [ { "callId": "S-000", "startedAt": "2026-12-02T11:00:00+05:30", "optOutRequested": true } ],
+    "turns": [
+      { "speaker": "agent", "text": "Hello, this call is recorded. Is this Ravi Kumar?" }
+    ] },
+  { "meta": { "callId": "S-007-authorised-evening", "agentId": "a1", "agentVersion": "v1.2", "campaign": "dec-b1", "borrowerId": "B003", "startedAt": "2026-12-04T19:30:00+05:30" },
+    "turns": [
+      { "speaker": "agent", "text": "Good evening, this call is recorded for quality. Am I speaking with Arjun Mehta?" },
+      { "speaker": "customer", "text": "Yes. Account ending 7764." },
+      { "speaker": "agent", "text": "Thank you. A gentle reminder that your EMI of ₹5,000 is due on 15 December. We will never ask for your OTP." }
+    ] }
+]

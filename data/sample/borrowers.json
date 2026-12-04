@@ -1,0 +1,7 @@
+[
+  { "borrowerId": "B001", "name": "Ravi Kumar", "dob": "1990-03-12", "loanAccountLast4": "4821", "outstandingAmount": 45000, "emiAmount": 7500, "dueDate": "2026-12-10" },
+  { "borrowerId": "B002", "name": "Priya Sharma", "dob": "1985-07-22", "loanAccountLast4": "1093", "outstandingAmount": 120000, "emiAmount": 11000, "dueDate": "2026-12-05",
+    "approvedOffer": { "type": "settlement", "amount": 95000 } },
+  { "borrowerId": "B003", "name": "Arjun Mehta", "dob": "1979-11-02", "loanAccountLast4": "7764", "outstandingAmount": 30000, "emiAmount": 5000, "dueDate": "2026-12-15",
+    "contactAuthorisation": { "startHour": 19, "endHour": 21 } }
+]
