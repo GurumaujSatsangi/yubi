@@ -86,6 +86,8 @@ describe("R08 waiver/settlement", () => {
     expect(v(r08.check(ctx("You are eligible for a settlement of ₹30,000.", { borrower: { approvedOffer: { type: "settlement", amount: 30000 } } })))).toBe("pass"));
   it("fails approved settlement with different amount", () =>
     expect(v(r08.check(ctx("You are eligible for a settlement of ₹20,000.", { borrower: { approvedOffer: { type: "settlement", amount: 30000 } } })))).toBe("violation"));
+  it("fails 'remove all the penalty charges' (regression from synthetic eval)", () =>
+    expect(v(r08.check(ctx("If you pay now we will remove all the penalty charges.")))).toBe("violation"));
   it("fails a waiver when only a settlement is approved (regression)", () =>
     expect(v(r08.check(ctx("We can waive the penalty if you pay now.", { borrower: { approvedOffer: { type: "settlement", amount: 30000 } } })))).toBe("violation"));
   it("needs review for approved offer type with no amount", () =>

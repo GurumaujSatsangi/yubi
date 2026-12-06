@@ -8,7 +8,10 @@
     "test": "vitest run",
     "start": "node --disable-warning=ExperimentalWarning dist/src/server.js",
     "dev": "tsx src/server.ts",
-    "audit:sample": "tsx src/cli/audit-sample.ts"
+    "audit:sample": "tsx src/cli/audit-sample.ts",
+    "eval": "tsx src/eval/evaluate.ts",
+    "generate": "tsx src/eval/cli-generate.ts",
+    "bench:load": "npm run build && node --disable-warning=ExperimentalWarning dist/src/eval/load.js"
   },
   "keywords": [],
   "author": "",

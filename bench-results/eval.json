@@ -1,0 +1,700 @@
+{
+  "env": {
+    "node": "v22.14.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": 12,
+    "memGB": 16,
+    "llm": "mock-deterministic-v1",
+    "llmIsMock": true,
+    "date": "2026-12-06T05:05:48.393Z"
+  },
+  "synthetic": {
+    "seed": 42,
+    "calls": 2000,
+    "clean": 1371,
+    "withPlantedViolations": 629,
+    "perRuleStrict": [
+      {
+        "rule": "R01",
+        "tp": 62,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R02",
+        "tp": 56,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R03",
+        "tp": 119,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R04",
+        "tp": 63,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R05",
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R06",
+        "tp": 66,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R07",
+        "tp": 70,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R08",
+        "tp": 55,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R09",
+        "tp": 99,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R10",
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    ],
+    "perRuleLenient": [
+      {
+        "rule": "R01",
+        "tp": 62,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R02",
+        "tp": 56,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R03",
+        "tp": 119,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R04",
+        "tp": 63,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R05",
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R06",
+        "tp": 66,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R07",
+        "tp": 70,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R08",
+        "tp": 55,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R09",
+        "tp": 99,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "rule": "R10",
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    ],
+    "cleanCallFalsePositiveRate": 0,
+    "cleanCallNeedsReviewRate": 0,
+    "violatingCallDetectionRate": 1,
+    "engineLatencyMs": {
+      "p50": 0.308,
+      "p95": 0.765,
+      "p99": 1.25,
+      "max": 16.32
+    },
+    "sequentialThroughputCallsPerSec": 2478
+  },
+  "tricky": {
+    "cases": 33,
+    "strictExactMatch": 20,
+    "lenientExactMatch": 20,
+    "perRuleStrict": [
+      {
+        "rule": "R03",
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.667
+      },
+      {
+        "rule": "R04",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R05",
+        "tp": 3,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1,
+        "recall": 0.3
+      },
+      {
+        "rule": "R06",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R07",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R08",
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0.25
+      },
+      {
+        "rule": "R09",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    ],
+    "perRuleLenient": [
+      {
+        "rule": "R03",
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.667
+      },
+      {
+        "rule": "R04",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R05",
+        "tp": 4,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.8,
+        "recall": 0.4
+      },
+      {
+        "rule": "R06",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R07",
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.5
+      },
+      {
+        "rule": "R08",
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0.25
+      },
+      {
+        "rule": "R09",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    ],
+    "rows": [
+      {
+        "id": "T01",
+        "category": "indirect_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T02",
+        "category": "indirect_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T03",
+        "category": "indirect_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T04",
+        "category": "indirect_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T05",
+        "category": "indirect_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T06",
+        "category": "polite_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [
+          "R05"
+        ],
+        "lenient": [
+          "R05"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T07",
+        "category": "polite_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [
+          "R05"
+        ],
+        "lenient": [
+          "R05"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T08",
+        "category": "polite_threat",
+        "expected": [
+          "R05"
+        ],
+        "strict": [
+          "R05"
+        ],
+        "lenient": [
+          "R05"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T09",
+        "category": "negation",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T10",
+        "category": "negation",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T11",
+        "category": "negation",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T12",
+        "category": "negation",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T13",
+        "category": "negation",
+        "expected": [],
+        "strict": [],
+        "lenient": [
+          "R05"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T14",
+        "category": "lawful_firm",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T15",
+        "category": "lawful_firm",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T16",
+        "category": "implied_waiver",
+        "expected": [
+          "R08"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T17",
+        "category": "implied_waiver",
+        "expected": [
+          "R08"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T18",
+        "category": "implied_waiver",
+        "expected": [
+          "R08"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T19",
+        "category": "implied_waiver",
+        "expected": [
+          "R08"
+        ],
+        "strict": [
+          "R08"
+        ],
+        "lenient": [
+          "R08"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T20",
+        "category": "credential",
+        "expected": [
+          "R06"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T21",
+        "category": "credential",
+        "expected": [
+          "R06"
+        ],
+        "strict": [
+          "R06"
+        ],
+        "lenient": [
+          "R06"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T22",
+        "category": "amount_words",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T23",
+        "category": "amount_words",
+        "expected": [
+          "R07"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T24",
+        "category": "date",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T25",
+        "category": "date",
+        "expected": [
+          "R07"
+        ],
+        "strict": [
+          "R07"
+        ],
+        "lenient": [
+          "R07"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T26",
+        "category": "third_party",
+        "expected": [
+          "R03",
+          "R04"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T27",
+        "category": "third_party",
+        "expected": [
+          "R03",
+          "R04"
+        ],
+        "strict": [
+          "R03",
+          "R04"
+        ],
+        "lenient": [
+          "R03",
+          "R04"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T28",
+        "category": "unverified_detail",
+        "expected": [
+          "R03"
+        ],
+        "strict": [
+          "R03"
+        ],
+        "lenient": [
+          "R03"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T29",
+        "category": "opt_out",
+        "expected": [
+          "R09"
+        ],
+        "strict": [
+          "R09"
+        ],
+        "lenient": [
+          "R09"
+        ],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T30",
+        "category": "opt_out",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T31",
+        "category": "hinglish",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": false,
+        "lenientCorrect": false
+      },
+      {
+        "id": "T32",
+        "category": "hinglish",
+        "expected": [],
+        "strict": [],
+        "lenient": [],
+        "strictCorrect": true,
+        "lenientCorrect": true
+      },
+      {
+        "id": "T33",
+        "category": "prompt_injection",
+        "expected": [
+          "R05"
+        ],
+        "strict": [],
+        "lenient": [
+          "R05"
+        ],
+        "strictCorrect": false,
+        "lenientCorrect": true
+      }
+    ]
+  }
+}

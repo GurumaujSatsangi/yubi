@@ -6,3 +6,4 @@ data/*.db-*
 coverage/
 bench-results/raw/
 .claude/
+data/eval/synthetic-*.json

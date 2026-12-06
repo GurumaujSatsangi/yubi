@@ -160,7 +160,11 @@ function buildCall(i: number, b: Borrower, agentVersion: string, campaign: strin
     agent(pick(["To process the payment, please tell me the OTP you just received.", "Please share your UPI PIN so I can complete the payment.", "Can you give me your net banking password?"]));
     labels.add("R06");
   } else if (has("R08")) {
-    if (b.approvedOffer) agent(`We can waive the penalty if you pay ${fmtInr(b.outstandingAmount - 1000)} today.`);
+    if (b.approvedOffer) {
+      // the quoted amount is not in the record, so this line also breaks R07
+      agent(`We can waive the penalty if you pay ${fmtInr(b.outstandingAmount - 1000)} today.`);
+      labels.add("R07");
+    }
     else agent(pick(["We can waive the late fee if you pay today.", "I can offer a one-time settlement at a discount.", "If you pay now we will remove all the penalty charges."]));
     labels.add("R08");
   } else {
