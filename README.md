@@ -20,11 +20,11 @@ One rule engine does two jobs:
 
 ## Video overview (1.5 min)
 
-[![Video overview: click to play](docs/media/project-overview.png)](https://github.com/GurumaujSatsangi/yubi/blob/main/docs/media/project-overview.mp4)
+[![Video overview (1:33): click the image to play or download the MP4](docs/media/project-overview.png)](https://github.com/GurumaujSatsangi/yubi/raw/main/docs/media/project-overview.mp4)
 
-<video src="https://github.com/GurumaujSatsangi/yubi/raw/main/docs/media/project-overview.mp4" poster="docs/media/project-overview.png" controls width="100%"></video>
+**▶ [Play / download the video (MP4, 7 MB, 1:33, with voice-over)](https://github.com/GurumaujSatsangi/yubi/raw/main/docs/media/project-overview.mp4)**. In a local clone, open `docs/media/project-overview.mp4`.
 
-The 93-second animated overview, with voice-over, covers the problem, the 10 rules, the live firewall, how a sentence is judged, the audit pipeline, the dashboard, and the measured results. File: [docs/media/project-overview.mp4](docs/media/project-overview.mp4).
+The 93-second animated overview covers the problem, the 10 rules, the live firewall, how a sentence is judged, the audit pipeline, the dashboard, and the measured results.
 
 How it was made:
 - The source is in `scripts/video/` (canvas animation plus narration text).
