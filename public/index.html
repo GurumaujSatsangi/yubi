@@ -1,14 +1,66 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Voice Compliance Firewall</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compliance dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header>
   <h1>Voice Compliance Firewall</h1>
-  <p>API is running. Dashboard and live call arrive in later phases.</p>
-  <ul>
-    <li><a href="/live.html">Live call simulation</a></li>
-    <li><a href="/stats">/stats</a></li>
-    <li><a href="/calls">/calls</a></li>
-    <li><a href="/rules">/rules</a></li>
-  </ul>
+  <nav><a href="/live.html">Live call</a><a href="/">Dashboard</a></nav>
+  <span id="llm" class="muted"></span>
+</header>
+<main>
+  <section class="card" style="margin-bottom:14px">
+    <div class="stats" id="summary"></div>
+  </section>
+
+  <div class="grid-live">
+    <section class="card">
+      <h3 style="margin-top:0">Violation rate (Wilson 95% CI)</h3>
+      <div id="rates"></div>
+      <h3>Reviewer checks</h3>
+      <div id="reviewStats"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="sampleBtn">Sample 5 passed calls to review</button>
+        <span class="muted">estimates the miss rate (seeded, reproducible)</span>
+      </div>
+      <div id="sample" class="muted" style="margin-top:6px"></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">Upload transcripts</h3>
+      <p class="muted" style="margin-top:0">One JSON call or an array: <code>{"meta": {...}, "turns": [...], "borrower"?: {...}, "history"?: [...]}</code>. Re-uploading the same callId is safe (idempotent).</p>
+      <div class="row">
+        <input id="file" type="file" accept=".json,application/json">
+        <button id="loadSample">Use sample calls</button>
+      </div>
+      <textarea id="json" rows="7" style="width:100%;margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="or paste JSON here"></textarea>
+      <div class="row"><button id="upload" class="primary">Upload</button><span id="uploadResult" class="muted"></span></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">Calls</h3>
+      <form id="filters" class="row">
+        <select name="outcome"><option value="">any outcome</option><option>violation</option><option>needs_review</option><option>pass</option></select>
+        <select name="agentVersion"><option value="">any agent version</option></select>
+        <select name="campaign"><option value="">any campaign</option></select>
+        <label class="muted">min risk <input name="minRisk" type="number" min="0" max="100" style="width:70px"></label>
+        <button type="submit">Filter</button>
+      </form>
+    </div>
+    <table style="margin-top:8px">
+      <thead><tr><th>Call</th><th>Outcome</th><th>Risk</th><th>Agent version</th><th>Campaign</th><th>Borrower</th><th>Started</th></tr></thead>
+      <tbody id="calls"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="detail" style="margin-top:14px;display:none"></section>
+</main>
+<script type="module" src="/dashboard.js"></script>
 </body>
 </html>

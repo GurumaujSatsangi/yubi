@@ -184,3 +184,14 @@ describe("reviews, sampling and stats", () => {
     expect((await request(app).get("/calls?minRisk=abc")).status).toBe(400);
   });
 });
+
+describe("static UI", () => {
+  it("serves the dashboard, live page and sample data", async () => {
+    const { app } = setup();
+    expect((await request(app).get("/")).text).toContain('id="calls"');
+    expect((await request(app).get("/live.html")).text).toContain("Inject violation");
+    const s = await request(app).get("/sample/calls.json");
+    expect(s.status).toBe(200);
+    expect(Array.isArray(JSON.parse(s.text))).toBe(true);
+  });
+});

@@ -23,6 +23,8 @@ export function createApp(svc: AuditService) {
   const app = express();
   app.use(express.json({ limit: "10mb" }));
   app.use(express.static("public"));
+  // sample transcripts for the dashboard's "Use sample calls" button (synthetic data)
+  app.use("/sample", express.static(process.env.SAMPLE_DIR ?? "data/sample"));
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true, llm: svc.deps.llm.name, llmIsMock: svc.deps.llm.isMock, queue: svc.queue.size, active: svc.queue.active });

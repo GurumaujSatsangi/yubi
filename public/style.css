@@ -38,3 +38,19 @@ input[type=text] { flex: 1; min-width: 200px; }
 .inject-box { border: 2px dashed var(--warn); border-radius: 8px; padding: 8px; background: var(--warn-bg); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: var(--bg); }
+.turn { padding: 6px 10px; border-radius: 8px; margin: 4px 0; border: 1px solid transparent; }
+.turn.agent { background: #eef2ff; }
+.turn.customer { background: #e9f7ef; }
+.turn.evidence { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad) inset; }
+mark.bad { background: var(--bad-bg); color: var(--bad); padding: 0 2px; border-radius: 3px; }
+mark.review { background: var(--warn-bg); color: var(--warn); padding: 0 2px; border-radius: 3px; }
+.ci { display: inline-block; position: relative; width: 160px; height: 10px; background: var(--bg); border-radius: 5px; vertical-align: middle; }
+.ci span { position: absolute; top: 0; height: 10px; background: #f3b2ab; border-radius: 5px; }
+.ci i { position: absolute; top: -2px; width: 2px; height: 14px; background: var(--bad); }
+#rates { overflow-x: auto; }
+#rates td, #rates th { white-space: nowrap; }
+#rates .ci { width: 90px; }
+.grid-live > * { min-width: 0; }
+section.card { overflow-x: auto; }
