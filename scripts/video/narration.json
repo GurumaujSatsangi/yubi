@@ -1,0 +1,38 @@
+[
+  {
+    "id": "title",
+    "text": "AI voice agents make a hundred thousand loan recovery calls in India every day. This compliance firewall keeps them safe."
+  },
+  {
+    "id": "problem",
+    "text": "One wrong sentence, like a threat, a leak to a relative, or an OTP request, can harm a borrower. Catching it after the call is too late."
+  },
+  {
+    "id": "rules",
+    "text": "The firewall checks ten versioned rules, from calling hours and identity checks, to threats, OTP requests, wrong amounts and unapproved waivers."
+  },
+  {
+    "id": "live",
+    "text": "In a live call, the agent drafts a reply. Each sentence passes the firewall before it is spoken. If one breaks a rule, a checked, safe fallback is spoken instead."
+  },
+  {
+    "id": "judge",
+    "text": "Fast deterministic checks run first. Only meaning-based cases go to an LLM judge. If it fails or times out, the answer is needs review, never pass, and hidden instructions switch it off."
+  },
+  {
+    "id": "audit",
+    "text": "Finished calls go to an audit API, with no duplicates on resubmission. Workers score each call from zero to a hundred, with the exact sentences as evidence."
+  },
+  {
+    "id": "dashboard",
+    "text": "A dashboard shows violation rates per agent version, with confidence intervals. Reviewers confirm or reject flags, and sample passed calls to measure misses."
+  },
+  {
+    "id": "results",
+    "text": "A hundred and thirty-eight automated tests prove the safety rules. With a real LLM, it solves twenty-two of thirty-three tricky cases, and it handles a hundred and fifty calls per second."
+  },
+  {
+    "id": "end",
+    "text": "It all runs with one command: make run. Thank you."
+  }
+]

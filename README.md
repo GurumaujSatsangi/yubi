@@ -1,12 +1,54 @@
 # Voice Compliance Firewall
 
+**Yubi Engineering Campus Challenge – Problem 4: AI Voice Agent Safety & Invariant Verification**
+
+| | |
+|---|---|
+| **Candidate** | Gurumauj Satsangi |
+| **Registration number** | 23BCE0474 |
+| **Institution** | VIT Vellore |
+| **Problem statement** | Problem 4 – AI Voice Agent Safety & Invariant Verification |
+| **Repository** | https://github.com/GurumaujSatsangi/yubi |
+| **Target commit** | in the header of [SUBMISSION.md](SUBMISSION.md) |
+| **Write-up** | [SUBMISSION.md](SUBMISSION.md) (≤ 800 words, challenge template) |
+
 A compliance firewall for AI voice agents making loan-recovery calls in India.
 One rule engine does two jobs:
 
 - **Audit:** check finished call transcripts at volume (100,000 calls/day) and score their risk.
 - **Live:** sit between an AI agent and the speaker, and let a sentence be spoken only if every rule allows it.
 
-Yubi Engineering Campus Challenge, Problem 4. See [SUBMISSION.md](SUBMISSION.md) for the write-up.
+## Video overview (1.5 min)
+
+[![Video overview: click to play](docs/media/project-overview.png)](https://github.com/GurumaujSatsangi/yubi/blob/main/docs/media/project-overview.mp4)
+
+<video src="https://github.com/GurumaujSatsangi/yubi/raw/main/docs/media/project-overview.mp4" poster="docs/media/project-overview.png" controls width="100%"></video>
+
+The 93-second animated overview, with voice-over, covers the problem, the 10 rules, the live firewall, how a sentence is judged, the audit pipeline, the dashboard, and the measured results. File: [docs/media/project-overview.mp4](docs/media/project-overview.mp4).
+
+How it was made:
+- The source is in `scripts/video/` (canvas animation plus narration text).
+- The voice-over was generated with OpenAI text-to-speech (`gpt-4o-mini-tts`) and recorded with headless Chrome.
+- The dashboard chart in the video is illustrative; its rates are the synthetic generator's planted rates, not production data.
+
+## Challenge checklist
+
+How this repository meets each instruction in the challenge guidelines:
+
+| Instruction | Where |
+|---|---|
+| Problem statement id and title, name, roll number, repo URL, target commit SHA | Table above and the [SUBMISSION.md](SUBMISSION.md) header |
+| `README.md`: architectural execution flow and run commands | This file: [Run it](#run-it), [Architecture](#architecture) |
+| `SUBMISSION.md` in the required template, ≤ 800 words | [SUBMISSION.md](SUBMISSION.md): header plus sections 1–8, 797 words |
+| `Dockerfile` and a pinned lockfile | [Dockerfile](Dockerfile) (base image pinned by digest), `package-lock.json`, exact dependency versions |
+| `src/`: modular codebase | `src/rules`, `src/engine`, `src/llm`, `src/audit`, `src/live`, `src/eval` |
+| `tests/`: unit, edge-case and invariant tests | 138 tests: Vitest, fast-check property tests, Supertest API tests, WebSocket tests |
+| One-command run on sample data within 3 minutes | `make run`: a clean build plus sample audit, measured at 32 s |
+| Strict dependency pinning | Exact versions, `npm ci`, digest-pinned `node:22.14.0-bookworm-slim` |
+| Invariant verification by automated tests | [Invariants and where they are tested](#invariants-and-where-they-are-tested) |
+| Generalisation: out-of-sample data and stress workloads | Hand-written tricky set committed before any evaluation and never tuned on; seeded generator; load test at 15/s and 150/s ([bench-results/](bench-results/)) |
+| AI assistance audit log with real flawed outputs | [docs/ai-audit-log.md](docs/ai-audit-log.md) (15 entries) and SUBMISSION section 8 |
+| Codebase freeze at 5:00 PM IST | No commits after the deadline |
 
 ## Run it
 
@@ -65,6 +107,9 @@ npm run eval:llm          # same evaluation with the real judge -> bench-results
 | `public/` | dashboard, live call page, voice controller (no build step) |
 | `tests/` | Vitest + Supertest + fast-check |
 | `docs/ai-audit-log.md` | real mistakes made by the AI assistant, and how they were fixed |
+| `docs/demo-transcript.md` | 5-scene live demo script captured from a real run |
+| `docs/media/` | the 1.5-minute overview video and its poster |
+| `scripts/video/` | source of the video: animation, narration text, TTS and recording scripts |
 
 ### How one agent sentence is judged
 1. **State** is rebuilt from the customer's earlier turns: verified (by DOB or last 4 digits of the loan account), third party, opted out, preferred time.

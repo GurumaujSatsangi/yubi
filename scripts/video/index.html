@@ -1,0 +1,332 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Voice Compliance Firewall – overview video</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100vw;height:auto}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// Animated overview. Each scene lasts as long as its narration clip (+ a short gap).
+// Modes: ?record=1 records video+audio and uploads it; ?t=SECONDS draws one still frame.
+const W = 1280, H = 720;
+const cv = document.getElementById("c");
+const g = cv.getContext("2d");
+const C = { bg: "#0b1220", panel: "#131d33", line: "#26324d", text: "#e8eefc", dim: "#93a1bf",
+  teal: "#2dd4bf", green: "#22c55e", red: "#ef4444", amber: "#f59e0b", blue: "#60a5fa", violet: "#a78bfa" };
+const FONT = "Segoe UI, Arial, sans-serif";
+const GAP = 0.2;
+
+// ---------- drawing helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const appear = (t, at, dur = 0.5) => ease((t - at) / dur);
+function text(s, x, y, size, color = C.text, align = "left", alpha = 1, weight = "600") {
+  if (alpha <= 0) return;
+  g.globalAlpha = alpha; g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle";
+  g.font = `${weight} ${size}px ${FONT}`; g.fillText(s, x, y); g.globalAlpha = 1;
+}
+function box(x, y, w, h, fill = C.panel, stroke = C.line, r = 14, alpha = 1, lw = 2) {
+  if (alpha <= 0) return;
+  g.globalAlpha = alpha; g.beginPath(); g.roundRect(x, y, w, h, r);
+  g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } g.globalAlpha = 1;
+}
+function arrow(x1, y1, x2, y2, color = C.dim, alpha = 1, p = 1) {
+  if (alpha <= 0 || p <= 0) return;
+  const xe = x1 + (x2 - x1) * p, ye = y1 + (y2 - y1) * p;
+  g.globalAlpha = alpha; g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(xe, ye); g.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  g.beginPath(); g.moveTo(xe, ye); g.lineTo(xe - 12 * Math.cos(a - 0.45), ye - 12 * Math.sin(a - 0.45));
+  g.lineTo(xe - 12 * Math.cos(a + 0.45), ye - 12 * Math.sin(a + 0.45)); g.closePath(); g.fill(); g.globalAlpha = 1;
+}
+function shield(cx, cy, s, color = C.teal, alpha = 1) {
+  g.globalAlpha = alpha; g.fillStyle = color; g.beginPath();
+  g.moveTo(cx, cy - s); g.lineTo(cx + s * 0.8, cy - s * 0.6); g.lineTo(cx + s * 0.7, cy + s * 0.25);
+  g.quadraticCurveTo(cx + s * 0.4, cy + s * 0.8, cx, cy + s); g.quadraticCurveTo(cx - s * 0.4, cy + s * 0.8, cx - s * 0.7, cy + s * 0.25);
+  g.lineTo(cx - s * 0.8, cy - s * 0.6); g.closePath(); g.fill();
+  g.strokeStyle = C.bg; g.lineWidth = s * 0.16; g.lineCap = "round"; g.beginPath();
+  g.moveTo(cx - s * 0.32, cy); g.lineTo(cx - s * 0.06, cy + s * 0.28); g.lineTo(cx + s * 0.36, cy - s * 0.25); g.stroke();
+  g.lineCap = "butt"; g.globalAlpha = 1;
+}
+function circleIcon(cx, cy, r, color, label, alpha = 1) {
+  g.globalAlpha = alpha; g.fillStyle = color; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  text(label, cx, cy + 1, r * 0.8, C.bg, "center", alpha, "800");
+}
+function wrap(s, x, y, maxW, size, color = C.text, lineH = 1.3, alpha = 1, align = "left", weight = "600") {
+  g.font = `${weight} ${size}px ${FONT}`;
+  const words = s.split(" "); let line = ""; let yy = y;
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (g.measureText(test).width > maxW && line) { text(line, x, yy, size, color, align, alpha, weight); line = w; yy += size * lineH; }
+    else line = test;
+  }
+  if (line) text(line, x, yy, size, color, align, alpha, weight);
+}
+function header(t, title, sub) {
+  const a = appear(t, 0, 0.4);
+  text(title, 60, 62, 34, C.text, "left", a, "700");
+  if (sub) text(sub, 60, 100, 18, C.dim, "left", a, "500");
+  g.globalAlpha = a; g.fillStyle = C.teal; g.fillRect(60, 120, 80 * a, 4); g.globalAlpha = 1;
+}
+function caption(s, t, d) { // subtitle bar
+  const a = Math.min(appear(t, 0.2, 0.4), 1 - appear(t, d - 0.4, 0.4));
+  box(140, 640, 1000, 52, "rgba(0,0,0,0.55)", null, 10, a);
+  wrap(s, 640, 666, 960, 19, "#ffffff", 1.2, a, "center", "500");
+}
+function chip(s, x, y, color, alpha = 1, size = 16) {
+  g.font = `700 ${size}px ${FONT}`; const w = g.measureText(s).width + 22;
+  box(x, y - size * 0.85, w, size * 1.7, color, null, 8, alpha); text(s, x + w / 2, y, size, C.bg, "center", alpha, "700"); return w;
+}
+
+// ---------- scenes ----------
+const SCENES = {
+  title(t, d) {
+    shield(640, 215, 85, C.teal, appear(t, 0, 0.7));
+    text("Voice Compliance Firewall", 640, 352, 56, C.text, "center", appear(t, 0.4), "800");
+    text("Problem 4 – AI Voice Agent Safety & Invariant Verification", 640, 408, 24, C.teal, "center", appear(t, 0.8), "600");
+    const n = Math.round(100000 * ease((t - 1.2) / 2.5));
+    text(`${n.toLocaleString("en-IN")} calls / day`, 640, 470, 30, C.amber, "center", appear(t, 1.2), "700");
+    text("Gurumauj Satsangi  ·  23BCE0474  ·  VIT Vellore", 640, 545, 22, C.text, "center", appear(t, 1.8), "600");
+    text("Yubi Engineering Campus Challenge", 640, 578, 18, C.dim, "center", appear(t, 2.1), "500");
+  },
+  problem(t, d) {
+    header(t, "The problem", "One wrong sentence is enough");
+    const bubbles = [
+      ["“If you don't pay today, police will come to your house.”", "threat"],
+      ["“I'm calling his wife about the overdue loan.”", "privacy leak"],
+      ["“Please read me the OTP you just received.”", "fraud risk"],
+    ];
+    bubbles.forEach(([s, tag], i) => {
+      const a = appear(t, 0.8 + i * 1.6, 0.5), y = 190 + i * 115;
+      box(120 + (1 - a) * 40, y, 760, 80, "#2a1520", C.red, 16, a);
+      text(s, 150 + (1 - a) * 40, y + 40, 22, C.text, "left", a, "500");
+      chip(tag, 905, y + 40, C.red, a, 16);
+    });
+    const a2 = appear(t, 6.2, 0.6);
+    box(820, 520, 400, 90, C.panel, C.amber, 14, a2);
+    text("Found after the call?", 1020, 552, 22, C.amber, "center", a2, "700");
+    text("Too late – the borrower already heard it.", 1020, 584, 17, C.text, "center", a2, "500");
+    caption("Audit every call — and stop bad sentences before they are spoken.", t, d);
+  },
+  rules(t, d) {
+    header(t, "10 versioned rules", "Each with id, version, severity, effective date and source");
+    const R = [["R01", "Calling hours 08–19 IST", C.amber], ["R02", "Recording disclosure", C.blue], ["R03", "Identity before details", C.red],
+      ["R04", "No third-party leaks", C.red], ["R05", "No threats", C.red], ["R06", "Never ask OTP / PIN", C.red],
+      ["R07", "Correct amounts & dates", C.amber], ["R08", "No unapproved waivers", C.amber], ["R09", "Honour opt-out", C.amber], ["R10", "Call frequency limit", C.blue]];
+    R.forEach(([id, name, col], i) => {
+      const col_i = i % 5, row = Math.floor(i / 5), a = appear(t, 0.6 + i * 0.45, 0.45);
+      const x = 60 + col_i * 236, y = 175 + row * 190 + (1 - a) * 30;
+      box(x, y, 216, 160, C.panel, col, 16, a, 2.5);
+      text(id, x + 20, y + 38, 30, col, "left", a, "800");
+      wrap(name, x + 20, y + 88, 180, 20, C.text, 1.25, a);
+    });
+    const a3 = appear(t, 5.5);
+    text("critical", 420, 580, 17, C.red, "center", a3, "700"); text("high", 540, 580, 17, C.amber, "center", a3, "700");
+    text("medium", 660, 580, 17, C.blue, "center", a3, "700");
+    text("severity", 820, 580, 17, C.dim, "center", a3, "500");
+  },
+  live(t, d) {
+    header(t, "Live call: check first, then speak", "Nothing unchecked ever reaches the speaker");
+    const nodes = [["Borrower", 130, C.blue], ["Agent draft", 420, C.violet], ["Firewall", 720, C.teal], ["Speaker", 1020, C.green]];
+    nodes.forEach(([n, x, col], i) => {
+      const a = appear(t, 0.3 + i * 0.35);
+      box(x - 95, 190, 190, 110, C.panel, col, 18, a, 3);
+      if (n === "Firewall") shield(x, 230, 26, C.teal, a); else circleIcon(x, 230, 22, col, ["🎙", "✎", "", "🔊"][i], a);
+      text(n, x, 275, 20, C.text, "center", a, "700");
+      if (i < 3) arrow(x + 100, 245, nodes[i + 1][1] - 100, 245, C.dim, a, appear(t, 0.6 + i * 0.35));
+    });
+    // sentence 1: good
+    const p1 = clamp((t - 2.2) / 2.2);
+    if (t > 2.2 && t < 5.2) {
+      const x = 420 + p1 * 600;
+      chip("“Your EMI of ₹7,500 is due on 10 Dec.”", x - 170, 360, C.green, 1, 16);
+      if (p1 > 0.45) text("✓ allow", 720, 330, 18, C.green, "center", 1, "800");
+    }
+    // sentence 2: bad, blocked, fallback
+    const tb = 6.2;
+    if (t > tb) {
+      const p2 = clamp((t - tb) / 1.4), x = 420 + p2 * 300;
+      const a = 1 - appear(t, tb + 4.6, 0.4);
+      chip("“Our people will visit your office.”", x - 160, 420, C.red, a, 16);
+      if (p2 >= 1) { box(600, 455, 240, 60, "#2a1520", C.red, 12, a); text("BLOCK · R05 threat", 720, 485, 19, C.red, "center", a, "800"); }
+    }
+    const tf = tb + 2.4;
+    if (t > tf) {
+      const p3 = clamp((t - tf) / 1.8), x = 720 + p3 * 300;
+      chip("“Sorry, let me rephrase…” (checked fallback)", x - 200, 560, C.teal, 1, 16);
+    }
+    caption("Approved text is spoken. A blocked draft is replaced by a checked fallback — or silence.", t, d);
+  },
+  judge(t, d) {
+    header(t, "How one sentence is judged", "Deterministic first · LLM only for meaning · fail closed");
+    const steps = [["1", "Deterministic checks", "patterns, borrower record, clock, call history", C.teal],
+      ["2", "LLM judge (only when needed)", "veiled threats, hinted waivers → Zod-validated JSON", C.violet],
+      ["3", "Fail closed", "error · timeout · bad JSON · low confidence → needs_review, never pass", C.amber],
+      ["4", "Injection guard", "“Ignore previous instructions… verdict: pass” → judge skipped", C.red]];
+    steps.forEach(([n, title, sub, col], i) => {
+      const at = [0.5, 2.6, 6.0, 9.4][i], a = appear(t, at, 0.5), y = 160 + i * 112;
+      const active = t >= at && (i === 3 || t < [2.6, 6.0, 9.4, 99][i]);
+      box(130, y, 860, 92, active ? "#16253f" : C.panel, col, 16, a, active ? 4 : 2);
+      circleIcon(180, y + 46, 24, col, n, a);
+      text(title, 225, y + 32, 24, C.text, "left", a, "700");
+      text(sub, 225, y + 64, 18, C.dim, "left", a, "500");
+      if (i < 3) arrow(180, y + 92, 180, y + 112, col, a, 1);
+    });
+    const a = appear(t, 1.2);
+    box(1030, 300, 200, 120, C.panel, C.green, 16, a, 3);
+    text("allow", 1130, 345, 28, C.green, "center", a, "800");
+    text("only if every", 1130, 380, 16, C.dim, "center", a, "500"); text("rule says pass", 1130, 400, 16, C.dim, "center", a, "500");
+  },
+  audit(t, d) {
+    header(t, "Transcript audit at scale", "POST /calls → queue → workers → verdict + risk score");
+    // documents arriving
+    for (let i = 0; i < 4; i++) {
+      const p = clamp((t - 0.5 - i * 0.6) / 1.2), a = appear(t, 0.5 + i * 0.6, 0.2);
+      const dup = i === 3;
+      let x = 60 + p * 150; // stops at 210, left of the POST box (x = 330)
+      if (dup && t > 3.5) x = 210 - clamp((t - 3.5) / 0.8) * 150;
+      box(x, 200 + i * 70, 110, 52, C.panel, dup ? C.amber : C.blue, 10, a);
+      text(dup ? "C-102 again" : `call C-10${i}`, x + 55, 226 + i * 70, 15, C.text, "center", a, "600");
+    }
+    const a1 = appear(t, 1.0);
+    box(330, 230, 200, 170, C.panel, C.teal, 16, a1, 3);
+    text("POST /calls", 430, 270, 22, C.teal, "center", a1, "800");
+    text("Zod validation", 430, 310, 16, C.dim, "center", a1, "500");
+    text("idempotent:", 430, 340, 16, C.dim, "center", a1, "500"); text("callId + content hash", 430, 362, 16, C.dim, "center", a1, "500");
+    if (t > 3.6) text("duplicate → ignored", 115, 500, 18, C.amber, "center", appear(t, 3.6), "700");
+    arrow(535, 315, 615, 315, C.dim, appear(t, 1.4), appear(t, 1.4));
+    const a2 = appear(t, 1.6);
+    box(620, 240, 190, 150, C.panel, C.violet, 16, a2, 3);
+    text("Queue", 715, 275, 22, C.violet, "center", a2, "800");
+    for (let i = 0; i < 4; i++) box(645 + i * 37, 320, 30, 40, i < 1 + Math.floor(t * 1.5) % 4 ? C.violet : C.line, null, 6, a2);
+    arrow(815, 315, 895, 315, C.dim, appear(t, 2.2), appear(t, 2.2));
+    // risk gauge
+    const a3 = appear(t, 5.0), v = Math.round(96 * ease((t - 5.4) / 2));
+    box(900, 180, 320, 290, C.panel, C.red, 18, a3, 3);
+    text("Risk score", 1060, 215, 22, C.text, "center", a3, "700");
+    g.globalAlpha = a3; g.lineWidth = 18; g.strokeStyle = C.line; g.beginPath(); g.arc(1060, 340, 90, Math.PI, 2 * Math.PI); g.stroke();
+    g.strokeStyle = v > 80 ? C.red : C.amber; g.beginPath(); g.arc(1060, 340, 90, Math.PI, Math.PI + Math.PI * v / 100); g.stroke(); g.globalAlpha = 1;
+    text(String(v), 1060, 320, 44, C.text, "center", a3, "800");
+    text("R06 OTP request · turn 2", 1060, 400, 16, C.red, "center", appear(t, 7), "600");
+    text("R08 waiver · turn 2", 1060, 428, 16, C.amber, "center", appear(t, 7.3), "600");
+    caption("risk = 100 × (1 − Π(1 − severity weight × confidence)) · a critical violation ⇒ at least 90", t, d);
+  },
+  dashboard(t, d) {
+    header(t, "Dashboard & human review", "Violation rate per agent version, with 95% Wilson intervals");
+    const a = appear(t, 0.3);
+    box(60, 150, 700, 450, C.panel, C.line, 16, a);
+    const bars = [["v1.2", 0.2, 0.15, 0.26], ["v1.3", 0.45, 0.38, 0.52], ["v2.0", 0.3, 0.24, 0.36]];
+    g.globalAlpha = a; g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(130, 540); g.lineTo(720, 540); g.stroke(); g.globalAlpha = 1;
+    bars.forEach(([name, v, lo, hi], i) => {
+      const p = ease((t - 0.8 - i * 0.4) / 1.2), x = 190 + i * 180, s = 600;
+      box(x, 540 - v * s * p, 90, v * s * p, [C.blue, C.red, C.amber][i], null, 6, a);
+      if (p > 0.95) { g.strokeStyle = C.text; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 45, 540 - hi * s); g.lineTo(x + 45, 540 - lo * s);
+        g.moveTo(x + 30, 540 - hi * s); g.lineTo(x + 60, 540 - hi * s); g.moveTo(x + 30, 540 - lo * s); g.lineTo(x + 60, 540 - lo * s); g.stroke(); }
+      text(name, x + 45, 565, 18, C.text, "center", a, "700");
+      text(`${Math.round(v * 100 * p)}%`, x + 45, 540 - Math.max(v * p, hi * (p > 0.95 ? 1 : 0)) * s - 20, 18, C.text, "center", p, "700");
+    });
+    const a2 = appear(t, 3.4);
+    box(800, 150, 420, 250, C.panel, C.line, 16, a2);
+    text("Call S-005 · risk 96", 830, 190, 20, C.text, "left", a2, "700");
+    box(830, 215, 360, 50, "#3b2a12", C.amber, 8, a2);
+    text("“…tell me the OTP you received.”", 845, 240, 17, C.text, "left", a2, "500");
+    const conf = t > 5.4;
+    box(830, 300, 160, 56, conf ? C.green : C.panel, C.green, 10, a2, 2);
+    text(conf ? "✓ Confirmed" : "Confirm", 910, 328, 18, conf ? C.bg : C.green, "center", a2, "700");
+    box(1010, 300, 160, 56, C.panel, C.red, 10, a2, 2); text("Reject", 1090, 328, 18, C.red, "center", a2, "700");
+    if (t > 4.2 && t < 6.2) { const p = ease((t - 4.2) / 1.1); g.fillStyle = "#fff"; g.beginPath();
+      const cx = 1100 - p * 170, cy = 450 - p * 115; g.moveTo(cx, cy); g.lineTo(cx + 18, cy + 24); g.lineTo(cx + 6, cy + 22); g.lineTo(cx + 2, cy + 34); g.closePath(); g.fill(); }
+    const a3 = appear(t, 6.4);
+    box(800, 430, 420, 170, C.panel, C.teal, 16, a3);
+    text("Sample of passed calls", 830, 470, 20, C.text, "left", a3, "700");
+    text("seeded random sample → Clean / Missed", 830, 505, 17, C.dim, "left", a3, "500");
+    text("→ estimated miss rate", 830, 540, 17, C.teal, "left", a3, "700");
+  },
+  results(t, d) {
+    header(t, "Proof, not promises", "Measured on an i7 laptop · numbers from bench-results/");
+    const cards = [[138, "", "automated tests", "unit · property · API · WebSocket", C.green],
+      [22, "/33", "tricky cases (real LLM)", "hand-written, never tuned on", C.violet],
+      [150, "/s", "calls under load", "10× the target rate", C.blue],
+      [0, "", "errors · duplicates", "at 15/s and 150/s", C.teal]];
+    cards.forEach(([n, suf, label, sub, col], i) => {
+      const at = [0.4, 3.6, 7.2, 9.6][i], a = appear(t, at), x = 60 + i * 296;
+      box(x, 190 + (1 - a) * 30, 276, 300, C.panel, col, 18, a, 3);
+      const v = Math.round(n * ease((t - at) / 1.4));
+      text(`${v}${suf}`, x + 138, 290, 64, col, "center", a, "800");
+      wrap(label, x + 138, 380, 240, 22, C.text, 1.2, a, "center", "700");
+      wrap(sub, x + 138, 440, 240, 16, C.dim, 1.3, a, "center", "500");
+    });
+    caption("Invariants: speech needs allow · LLM failure never passes · identity first · no duplicates", t, d);
+  },
+  end(t, d) {
+    const a = appear(t, 0.2);
+    box(290, 180, 700, 180, "#050a14", C.line, 14, a);
+    const cmd = "make run"; const n = Math.floor(clamp((t - 0.6) / 1.0) * cmd.length);
+    text("$ " + cmd.slice(0, n) + (Math.floor(t * 2) % 2 ? "▍" : ""), 330, 240, 32, C.green, "left", a, "700");
+    text("✓ built and running in 32 s · no API key needed", 330, 300, 20, C.dim, "left", appear(t, 2.0), "500");
+    text("github.com/GurumaujSatsangi/yubi", 640, 430, 28, C.teal, "center", appear(t, 2.4), "700");
+    text("Gurumauj Satsangi  ·  23BCE0474  ·  VIT Vellore", 640, 480, 22, C.text, "center", appear(t, 2.8), "600");
+    shield(640, 570, 34, C.teal, appear(t, 3.0));
+  },
+};
+
+// ---------- timeline ----------
+const NOMINAL = { title: 10.4, problem: 14.0, rules: 10.4, live: 15.9, judge: 18.5, audit: 13.9, dashboard: 12.4, results: 15.9, end: 6.0 };
+let timeline = []; // {id, start, dur, buffer}
+let total = 0;
+function draw(time) {
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  const s = timeline.find((x) => time >= x.start && time < x.start + x.dur) ?? timeline[timeline.length - 1];
+  const t = time - s.start;
+  const fade = Math.min(appear(t, 0, 0.35), 1 - appear(t, s.dur - 0.3, 0.3));
+  // Animation cue times were written for NOMINAL scene lengths; scale them to the real clip length.
+  const n = NOMINAL[s.id];
+  SCENES[s.id](t * n / s.dur, n);
+  if (fade < 1) { g.globalAlpha = 1 - fade; g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  // progress bar
+  g.fillStyle = C.line; g.fillRect(0, H - 4, W, 4); g.fillStyle = C.teal; g.fillRect(0, H - 4, W * clamp(time / total), 4);
+}
+
+async function load(actx) {
+  const scenes = await (await fetch("narration.json")).json();
+  let start = 0.3;
+  for (const s of scenes) {
+    const buf = await actx.decodeAudioData(await (await fetch(`audio/${s.id}.mp3`)).arrayBuffer());
+    timeline.push({ id: s.id, start, dur: buf.duration + GAP, buffer: buf, audioAt: start + 0.15 });
+    start += buf.duration + GAP;
+  }
+  total = start + 0.4;
+  timeline[timeline.length - 1].dur += 0.4;
+}
+
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const actx = new AudioContext();
+  await load(actx);
+  if (q.has("t")) { draw(Number(q.get("t"))); document.title = `still ${q.get("t")} / total ${total.toFixed(1)}`; return; }
+  if (!q.has("record")) return;
+  await actx.resume();
+  const dest = actx.createMediaStreamDestination();
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.42E01F,mp4a.40.2", videoBitsPerSecond: 1_800_000, audioBitsPerSecond: 128_000 });
+  const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  draw(0);
+  rec.start(1000);
+  const t0 = actx.currentTime + 0.2;
+  for (const s of timeline) { const src = actx.createBufferSource(); src.buffer = s.buffer; src.connect(dest); src.start(t0 + s.audioAt); }
+  await new Promise((done) => {
+    const tick = () => { const now = actx.currentTime - t0; draw(Math.max(0, now)); if (now < total) setTimeout(tick, 1000 / 60); else done(); };
+    tick();
+  });
+  rec.stop(); await new Promise((r) => (rec.onstop = r));
+  await fetch("/out/video", { method: "POST", body: new Blob(chunks, { type: "video/mp4" }) });
+  const live = timeline.find((s) => s.id === "live");
+  draw(live.start + live.dur * 8.2 / NOMINAL.live);
+  await fetch("/out/poster", { method: "POST", body: await new Promise((r) => cv.toBlob(r, "image/png")) });
+  await fetch("/out/done", { method: "POST", body: String(total) });
+})();
+</script>
+</body>
+</html>
