@@ -7,7 +7,7 @@
     "memGB": 16,
     "llm": "mock-deterministic-v1",
     "llmIsMock": true,
-    "date": "2026-12-06T05:05:48.393Z"
+    "date": "2026-12-06T09:00:04.347Z"
   },
   "synthetic": {
     "seed": 42,
@@ -182,12 +182,12 @@
     "cleanCallNeedsReviewRate": 0,
     "violatingCallDetectionRate": 1,
     "engineLatencyMs": {
-      "p50": 0.308,
-      "p95": 0.765,
-      "p99": 1.25,
-      "max": 16.32
+      "p50": 0.13,
+      "p95": 0.345,
+      "p99": 0.719,
+      "max": 7.338
     },
-    "sequentialThroughputCallsPerSec": 2478
+    "sequentialThroughputCallsPerSec": 5808
   },
   "tricky": {
     "cases": 33,

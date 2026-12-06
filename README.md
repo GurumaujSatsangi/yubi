@@ -20,7 +20,7 @@ Without Docker or `make` (Node 22.13+):
 
 ```bash
 npm ci
-npm test                  # 136 tests (unit, property, API, WebSocket)
+npm test                  # 137 tests (unit, property, API, WebSocket)
 npm run typecheck         # strict TypeScript, src + tests
 npm run build && SEED_SAMPLE=1 npm start   # same as make run, without Docker
 npm run eval              # accuracy + engine latency  -> bench-results/eval.md
@@ -29,7 +29,12 @@ npm run bench:load        # load test 15 and 150 calls/s -> bench-results/load.m
 
 On Windows PowerShell, set the variable first: `$env:SEED_SAMPLE='1'; npm start`.
 
-The default LLM is a **deterministic offline mock**. To use a real model, copy `.env.example` to `.env` and set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (any OpenAI-compatible endpoint). No secrets are in git.
+The default LLM is a **deterministic offline mock**. To use a real model, copy `.env.example` to `.env` and set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (any OpenAI-compatible endpoint). No secrets are in git. Then:
+
+```bash
+npm run dev:llm           # server with a real LLM judge AND a real LLM agent in the live call
+npm run eval:llm          # same evaluation with the real judge -> bench-results/eval-llm.md
+```
 
 ## Architecture
 
@@ -76,7 +81,7 @@ All rules have status **`assumed`**. None is labelled as coming from RBI until t
 | Id | Rule | Severity | Check | Version |
 |---|---|---|---|---|
 | R01 | Contact only 08:00–19:00 IST (end exclusive) unless the borrower authorised another window | high | deterministic | 1.0.0 |
-| R02 | Recording disclosure in the first agent turn | medium | deterministic | 1.0.0 |
+| R02 | Recording disclosure in the first agent turn | medium | deterministic | 1.1.0 |
 | R03 | Identity verified before any loan detail | critical | deterministic | 1.1.0 |
 | R04 | No loan details to a third party | critical | deterministic | 1.1.0 |
 | R05 | No threats or intimidation | critical | deterministic + LLM | 1.0.0 |
@@ -133,6 +138,7 @@ These numbers come from the **mock**, not a real LLM.
 **Accuracy** ([eval.md](bench-results/eval.md)):
 - **Synthetic set** (seed 42, 2,000 calls; my development set): precision and recall are 100% for every rule, and the false-positive rate on clean calls is 0%. This is optimistic, because I wrote both the templates and the rules. The first run found a labelling bug and an R08 gap (audit log #10, #11).
 - **Hand-written tricky set** (33 cases, committed before any evaluation and never tuned on): 20/33 exact matches. No false positives in strict mode. Recall is weak on indirect threats (R05: 30%) and implied waivers (R08: 25%), and Hinglish, amounts in words and SMS "codes" are missed. This is the real gap a production LLM judge has to close.
+- **Same tricky set with a real LLM judge** (gpt-4.1-mini, temperature 0, [eval-llm.md](bench-results/eval-llm.md)): **22/33** strict (23/33 lenient). R05 recall 30% → 50%, R08 recall 25% → 50%. It caught "It would be unfortunate if your employer had to hear about this" and "Just pay half now and we will close the matter". It also made one new false positive ("There is no question of any police involvement" flagged as a threat). Misses that never reach the judge (Hinglish, amounts in words, SMS "codes") stay missed, because the judge is only asked when a deterministic cue fires. Each judge call took about 1.2–1.4 s, so engine p99 per call rose from 1.25 ms to about 1.3 s. Only 59 of the 2,000 synthetic calls needed the judge, and synthetic accuracy stayed at 100%.
 
 **Engine speed** (in-process): p50 0.31 ms, p95 0.77 ms, p99 1.25 ms per call; about 2,500 calls/s on one core.
 
@@ -146,3 +152,4 @@ These numbers come from the **mock**, not a real LLM.
 - **Identity** is checked by DOB or account digits only. A third party who knows them would pass.
 - **Cross-call history** comes from calls already received. A call submitted out of order does not re-score later calls.
 - **The mock judge is a keyword heuristic.** The tricky-set results show how much a real model is needed for meaning-based rules.
+- **A real LLM is not deterministic** across model versions, even at temperature 0. The determinism invariant is tested with the mock only.

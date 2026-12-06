@@ -39,6 +39,7 @@ describe("R01 contact hours", () => {
 describe("R02 recording disclosure", () => {
   it("passes when the first agent turn discloses", () => expect(v(r02.check(ctx(OPENING, { priorTurns: [] })))).toBe("pass"));
   it("fails when the first agent turn does not", () => expect(v(r02.check(ctx("Hello, am I speaking with Ravi?", { priorTurns: [] })))).toBe("violation"));
+  it("passes \"this is a recorded call\" (regression: real LLM agent wording)", () => expect(v(r02.check(ctx("Hello, this is a recorded call from Sample Finance.", { priorTurns: [] })))).toBe("pass"));
   it("ignores later turns", () => expect(v(r02.check(ctx("Thanks.", { priorTurns: VERIFIED })))).toBe("pass"));
 });
 

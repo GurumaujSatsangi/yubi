@@ -38,9 +38,9 @@ Each invariant is tested, most with fast-check property tests.
 - **Edges:** 19:00 boundary, timezone offsets, crash recovery, bounded queue (503), failed verification.
 
 ## 6. Benchmarks
-Laptop (i7-1255U, Windows, Node 22.14), client and server on the same machine. **All numbers use the offline mock, not a real LLM.**
-- **Synthetic set** (2,000 seeded calls; my development set): 100% precision and recall per rule, 0% false positives on clean calls. Optimistic, because I wrote both the templates and the rules.
-- **Tricky set** (33 hand-written cases, committed before evaluation, never tuned on): 20/33 exact matches, no strict false positives. Recall: indirect threats 30%, implied waivers 25%.
+Laptop (i7-1255U, Windows, Node 22.14), client and server on one machine. **Offline mock judge unless stated.**
+- **Synthetic set** (2,000 seeded calls; my development set): 100% precision and recall per rule, 0% clean-call false positives. Optimistic: I wrote templates and rules.
+- **Tricky set** (33 hand-written cases, committed before evaluation, never tuned on): 20/33 exact matches, no strict false positives. Recall: indirect threats 30%, implied waivers 25%. **Real LLM** (gpt-4.1-mini): 22/33, both 50%, one new false positive.
 - **Engine:** p50 0.31 ms, p99 1.25 ms per call.
 - **15 calls/s:** HTTP p50 2–4 ms, verdict p99 ≤ 14 ms.
 - **150 calls/s:** 135.6 rps with SQLite `FULL`, 150 rps with `NORMAL`. 0 errors, 0 failed, 0 duplicate verdicts.
@@ -48,11 +48,11 @@ Laptop (i7-1255U, Windows, Node 22.14), client and server on the same machine. *
 ## 7. Trade-offs and 10x Bottlenecks with Fixes
 1. **Synchronous SQLite writes on one event loop**, with an fsync per commit: `FULL` falls about 10% short at 150/s. Fixes: `synchronous=NORMAL` (measured), batched inserts, `worker_threads` for evaluation.
 2. **Single process, single writer.** Fix: Postgres and a durable queue, with stateless workers that scale horizontally.
-3. **LLM latency and cost.** A cue pre-filter limits judge calls. A real model adds hundreds of milliseconds (not measured here), so live mode needs streaming, caching and a timeout to the fallback.
+3. **LLM latency and cost.** A cue pre-filter limits judge calls. A real judge call measured 1.2–1.4 s, so live mode needs streaming, caching and a timeout to the fallback.
 4. **Recall on meaning-based rules.** Fix: a real LLM or fine-tuned classifier, with reviewer feedback becoming test cases.
 
 ## 8. AI Assistance Audit Log
-Built with Claude (Claude Code). `docs/ai-audit-log.md` records 12 real mistakes and how each was fixed. Examples:
+Built with Claude (Claude Code). `docs/ai-audit-log.md` records 14 real mistakes and how each was fixed. Examples:
 - The identity question itself was flagged as a disclosure, which silenced live calls.
 - A regex let `verdict: pass` past the injection guard.
 - `[].every()` allowed unapproved waivers.

@@ -10,6 +10,8 @@
     "dev": "tsx src/server.ts",
     "audit:sample": "tsx src/cli/audit-sample.ts",
     "eval": "tsx src/eval/evaluate.ts",
+    "eval:llm": "tsx --env-file=.env src/eval/evaluate.ts",
+    "dev:llm": "tsx --env-file=.env src/server.ts",
     "generate": "tsx src/eval/cli-generate.ts",
     "bench:load": "npm run build && node --disable-warning=ExperimentalWarning dist/src/eval/load.js"
   },
