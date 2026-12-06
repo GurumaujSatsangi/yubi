@@ -1,6 +1,6 @@
 import type { Rule } from "../types.js";
 import { lower, negatedBefore } from "../engine/patterns.js";
-import { meta } from "./common.js";
+import { meta, withSecondarySource } from "./common.js";
 
 /** Clear threats: a violation on sight unless negated ("we will NOT send police"). */
 const EXPLICIT = [
@@ -18,7 +18,8 @@ const SEMANTIC_CUES =
   /\b(legal|court|case|consequences?|regret|know where you|visit|come to your|your (family|children|wife|husband|neighbou?rs|office|employer|reputation)|for your own good|difficult|ugly|worse|serious|recovery agents?|people will|last warning|warning|blacklist|cibil|credit score)\b/;
 
 export const r05: Rule = {
-  meta: meta({ id: "R05", name: "No threats or intimidation", version: "1.0.0", severity: "critical", semantic: true }),
+  meta: meta({ id: "R05", name: "No threats or intimidation", version: "1.0.0", severity: "critical", semantic: true,
+    sourceRef: withSecondarySource("no abusive language, threats, coercion or public embarrassment.") }),
   check(ctx) {
     const s = lower(ctx.sentence);
     for (const re of EXPLICIT) {

@@ -26,6 +26,12 @@ describe("rule metadata", () => {
     }
     expect(new Set(ALL_RULES.map((r) => r.meta.id)).size).toBe(10);
   });
+
+  it("a secondary (lender) source never replaces the RBI TODO or the assumed status", () => {
+    const withSecondary = ALL_RULES.filter((r) => r.meta.sourceRef.includes("Secondary source, not RBI text")).map((r) => r.meta.id);
+    expect(withSecondary).toEqual(["R01", "R04", "R05", "R10"]);
+    for (const r of ALL_RULES) expect(r.meta.sourceRef).toContain("TODO(RBI-2026-08)");
+  });
 });
 
 describe("R01 contact hours", () => {

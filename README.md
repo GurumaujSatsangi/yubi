@@ -20,7 +20,7 @@ Without Docker or `make` (Node 22.13+):
 
 ```bash
 npm ci
-npm test                  # 137 tests (unit, property, API, WebSocket)
+npm test                  # 138 tests (unit, property, API, WebSocket)
 npm run typecheck         # strict TypeScript, src + tests
 npm run build && SEED_SAMPLE=1 npm start   # same as make run, without Docker
 npm run eval              # accuracy + engine latency  -> bench-results/eval.md
@@ -90,6 +90,13 @@ All rules have status **`assumed`**. None is labelled as coming from RBI until t
 | R08 | No waiver or settlement promises unless approved in the record | high | deterministic + LLM | 1.1.0 |
 | R09 | Honour "stop calling" and preferred-time requests across calls | high | deterministic | 1.0.0 |
 | R10 | At most N contacts in 7 days (`CALL_FREQUENCY_MAX_PER_WEEK`, default 7) | medium | deterministic | 1.0.0 |
+
+**Secondary source.** R01, R04, R05 and R10 agree with a lender's public summary of the RBI recovery-agent guidelines ([Bajaj Finserv](https://www.bajajfinserv.in/rbi-guidelines-for-recovery-agents), accessed 6 Dec 2026). It cites no RBI circular or paragraph, so those rules stay `assumed`. Its `sourceRef` names it, and a test checks that the RBI TODO is still there. Known differences from that summary, left as they are on purpose:
+- **R01:** the summary allows no calls outside 08:00–19:00. R01 also allows a window the borrower authorised in writing (`contactAuthorisation`), which the summary does not mention. Check this against the RBI text.
+- **R04:** the summary allows sharing loan details with the borrower's explicit consent. R04 has no consent exception, which is stricter and safer for a voice agent that cannot verify consent.
+- **R10:** the summary says "avoid excessive or repeated calls" with no number. The limit of 7 per 7 days is this project's own choice (configurable).
+
+The summary also requires agents to identify themselves. No rule checks this yet; it could be a future R11.
 
 Rules apply only on or after their `effectiveFrom` date (IST). Every verdict stores the rule versions used.
 

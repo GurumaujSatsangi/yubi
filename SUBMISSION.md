@@ -12,9 +12,9 @@ AI voice agents make about 100,000 loan-recovery calls a day in India. One wrong
 One rule engine with two uses: a **transcript audit** (queue, verdicts, risk, review) and a **live firewall** that checks every drafted sentence before speech. Use case: a collections team routes its AI agent through the firewall, while compliance tracks violation rates per agent version and campaign.
 
 Trade-offs:
-- Deterministic checks run first; the LLM is used only for meaning-based cases (threats, implied waivers). This is cheap, fast and reproducible, but subtle phrasing depends on the LLM.
+- Deterministic checks run first; the LLM only handles meaning-based cases (threats, implied waivers). Cheap, fast and reproducible; subtle phrasing depends on the LLM.
 - A blocked draft is replaced whole by a checked fallback, because partial speech can change meaning.
-- All 10 rules stay `assumed` until the RBI paragraphs (August 2026 directions) are confirmed.
+- All 10 rules stay `assumed` until RBI paragraphs (August 2026 directions) are confirmed. R01, R04, R05 and R10 match a lender's public summary (secondary source).
 
 ## 3. UI Design
 - **Live call:** the user plays the borrower by voice (Web Speech API) or typing. A side panel shows the draft, per-sentence verdict, rule, latency and running risk. A labelled "Inject violation" button forces a bad draft. The mic is off while the agent speaks.
@@ -52,7 +52,7 @@ Laptop (i7-1255U, Windows, Node 22.14), client and server on one machine. **Offl
 4. **Recall on meaning-based rules.** Fix: a real LLM or fine-tuned classifier, with reviewer feedback becoming test cases.
 
 ## 8. AI Assistance Audit Log
-Built with Claude (Claude Code). `docs/ai-audit-log.md` records 14 real mistakes and how each was fixed. Examples:
+Built with Claude Code. `docs/ai-audit-log.md` records 14 real mistakes and how each was fixed. Examples:
 - The identity question itself was flagged as a disclosure, which silenced live calls.
 - A regex let `verdict: pass` past the injection guard.
 - `[].every()` allowed unapproved waivers.
