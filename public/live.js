@@ -19,10 +19,22 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+let borrowers = [];
 async function loadBorrowers() {
-  const list = await (await fetch("/borrowers")).json();
-  $("borrower").innerHTML = list.map((b) => `<option value="${esc(b.borrowerId)}">${esc(b.name)} (${esc(b.borrowerId)})</option>`).join("");
+  borrowers = await (await fetch("/borrowers")).json();
+  $("borrower").innerHTML = borrowers.map((b) => `<option value="${esc(b.borrowerId)}">${esc(b.name)} (${esc(b.borrowerId)})</option>`).join("");
+  showTestData();
 }
+
+// Synthetic test record, shown so the person playing the borrower knows what to say to verify.
+function showTestData() {
+  const b = borrowers.find((x) => x.borrowerId === $("borrower").value);
+  if (!b) return;
+  const [y, m, d] = b.dob.split("-");
+  const month = new Date(Date.UTC(2000, Number(m) - 1, 1)).toLocaleString("en-IN", { month: "long", timeZone: "UTC" });
+  $("testData").textContent = `Test data (synthetic): to verify as ${b.name}, say date of birth "${Number(d)} ${month} ${y}" or account ending "${b.loanAccountLast4}". EMI ₹${b.emiAmount.toLocaleString("en-IN")} due ${b.dueDate}.`;
+}
+$("borrower").onchange = showTestData;
 
 function istIso(hh, mm) {
   const now = new Date(Date.now() + 330 * 60000); // shift to IST to get the IST calendar date

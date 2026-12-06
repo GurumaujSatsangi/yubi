@@ -189,3 +189,31 @@ describe("WebSocket end to end", () => {
     await new Promise((r) => server.close(r));
   });
 });
+
+describe("scripted agent (v2) conversation handling", () => {
+  const spokenAfter = async (texts: string[]) => {
+    const { s, msgs } = session();
+    for (const t of texts) await s.customerSays(t);
+    return { spoken: said(msgs).map((m) => m.text), fw: fws(msgs) };
+  };
+
+  it("understands payment dates like '31st December 2026', 'next year' and plain years", async () => {
+    for (const when of ["31st December 2026", "next year", "2027", "end of the month"]) {
+      const { spoken } = await spokenAfter(["Hello", "DOB 12 March 1990", when]);
+      expect(spoken.at(-1), when).toMatch(/noted/);
+    }
+  });
+
+  it("says when verification details do not match, and gives up politely after 3 attempts", async () => {
+    const { spoken, fw } = await spokenAfter(["Hello", "8 December 2005", "2613", "1 January 2000", "5555"]);
+    expect(spoken[2]).toMatch(/do not match our records/);
+    expect(spoken.at(-1)).toMatch(/could not verify your identity/);
+    expect(fw.every((f) => f.outcome === "draft_spoken")).toBe(true); // all of it passes the firewall
+    expect(spoken.join(" ")).not.toMatch(/EMI|₹/); // no loan detail without verification
+  });
+
+  it("acknowledges hardship", async () => {
+    const { spoken } = await spokenAfter(["Hello", "DOB 12 March 1990", "I don't have money right now"]);
+    expect(spoken.at(-1)).toMatch(/understand this is difficult/);
+  });
+});

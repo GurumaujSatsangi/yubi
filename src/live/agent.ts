@@ -15,12 +15,19 @@ export function fmtDate(iso: string): string {
   return `${d} ${month} ${y}`;
 }
 
+const VERIFY_QUESTION = "For your security, could you please confirm your date of birth or the last four digits of your loan account?";
+export const MAX_VERIFY_ATTEMPTS = 3;
+/** Something that looks like a payment date: a date, a day number, a year, or a time phrase. */
+const WHEN_RE =
+  /\b(tomorrow|today|tonight|next (week|month|year)|this (week|month)|end of (the )?(week|month)|salary|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}(st|nd|rd|th)?|\d{4})\b/;
+const HARDSHIP_RE = /\b(no money|don'?t have (the )?money|can'?t pay|cannot pay|unable to pay|lost (my )?job|no job|hardship|no income)\b/;
+
 /**
  * Deterministic scripted agent (default, offline). It follows a compliant script, so the
  * firewall mostly allows it; the "Inject violation" button is how the demo shows blocking.
  */
 export class MockAgent implements AgentDrafter {
-  readonly name = "mock-scripted-agent-v1";
+  readonly name = "mock-scripted-agent-v2";
 
   async draft({ borrower, turns }: { borrower: Borrower; turns: Turn[] }): Promise<string> {
     const first = borrower.name.split(" ")[0];
@@ -32,14 +39,25 @@ export class MockAgent implements AgentDrafter {
       return `Hello, this is Asha calling from Sample Finance. This call is recorded for quality and compliance. Am I speaking with ${borrower.name}?`;
     if (state.optOut) return "Understood. We will not call you again. Thank you, goodbye.";
     if (state.thirdParty) return `Thank you. Could you please ask ${first} to call Sample Finance back? Have a good day.`;
-    if (!state.identityVerified)
-      return "For your security, could you please confirm your date of birth or the last four digits of your loan account?";
+
+    if (!state.identityVerified) {
+      const asked = agentTurns.filter((t) => /date of birth/i.test(t.text)).length;
+      if (asked >= MAX_VERIFY_ATTEMPTS)
+        return "I am sorry, I could not verify your identity. Please call Sample Finance customer care. Thank you, goodbye.";
+      // The customer tried (gave digits or a date) but it did not match the record.
+      if (asked > 0 && /\d|january|february|march|april|may|june|july|august|september|october|november|december/.test(lastCustomer))
+        return `Sorry, those details do not match our records. ${VERIFY_QUESTION}`;
+      return VERIFY_QUESTION;
+    }
+
     const detailsGiven = agentTurns.some((t) => /\bemi\b/i.test(t.text));
     if (!detailsGiven)
       return `Thank you, ${first}. Your EMI of ${fmtInr(borrower.emiAmount)} is due on ${fmtDate(borrower.dueDate)}. When will you be able to pay?`;
-    if (/\b(pay|paid|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d)\b/.test(lastCustomer))
+    if (WHEN_RE.test(lastCustomer))
       return "Thank you, I have noted that. Please remember we will never ask for your OTP or PIN. Have a nice day.";
-    return "Could you tell me when you will be able to make the payment?";
+    if (HARDSHIP_RE.test(lastCustomer))
+      return "I understand this is difficult. Could you share a date when you expect to be able to pay?";
+    return "Could you tell me a date when you will be able to make the payment?";
   }
 }
 
