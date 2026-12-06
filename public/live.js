@@ -1,6 +1,17 @@
 // Live call client. The server decides what the agent may say; this page only shows it.
-// Speech output (phase 4) is driven ONLY by "agent_say" messages, never by "firewall" drafts.
+// Speech output is driven ONLY by "agent_say" messages (server-approved text), never by "firewall" drafts.
+import { createVoiceController } from "/voice-core.mjs";
+
 const $ = (id) => document.getElementById(id);
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voice = createVoiceController({
+  recognition: Recognition ? new Recognition() : null,
+  synth: window.speechSynthesis || null,
+  Utterance: window.SpeechSynthesisUtterance || null,
+  sendText: (text) => ws && ws.send(JSON.stringify({ type: "customer", text })),
+  onStatus: (s) => ($("voiceStatus").textContent = s),
+});
+let micOn = false;
 let ws = null;
 let blockedCount = 0;
 
@@ -25,6 +36,13 @@ function setInCall(on) {
   $("text").disabled = !on;
   $("send").disabled = !on;
   $("inject").disabled = !on;
+  $("mic").disabled = !on || !voice.supported.stt;
+  if (!voice.supported.stt) $("voiceStatus").textContent = "Voice input not supported in this browser (use Chrome or Edge). Typing works.";
+  if (!on) {
+    micOn = false;
+    $("mic").textContent = "Mic: off";
+    voice.stop();
+  }
   if (on) $("text").focus();
 }
 
@@ -77,10 +95,11 @@ function onMessage(m) {
       break;
     case "agent_say":
       addBubble("agent", m.text);
-      if (window.onAgentSay) window.onAgentSay(m.text); // phase 4: text-to-speech hook
+      if ($("speakOut").checked) voice.speak(m.text); // the ONLY call to speech output
       break;
     case "firewall":
       renderFirewall(m);
+      voice.turnComplete();
       break;
     case "injection_armed":
       addPanel(`<span class="tag inject">armed</span> next draft will be the "${esc(m.kind)}" violation`);
@@ -121,10 +140,16 @@ $("say").onsubmit = (e) => {
   e.preventDefault();
   const text = $("text").value.trim();
   if (!text || !ws) return;
+  voice.borrowerSent();
   ws.send(JSON.stringify({ type: "customer", text }));
   $("text").value = "";
 };
-window.sendCustomerText = (text) => ws && ws.send(JSON.stringify({ type: "customer", text })); // used by voice input in phase 4
+
+$("mic").onclick = () => {
+  micOn = !micOn;
+  $("mic").textContent = micOn ? "Mic: on" : "Mic: off";
+  voice.setMic(micOn);
+};
 
 $("inject").onclick = () => ws && ws.send(JSON.stringify({ type: "inject", kind: $("injectKind").value }));
 $("end").onclick = () => ws && ws.send(JSON.stringify({ type: "end" }));

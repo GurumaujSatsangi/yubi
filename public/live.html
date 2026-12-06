@@ -32,6 +32,11 @@
         <input id="text" type="text" placeholder='Type what the borrower says, e.g. "Hello"' autocomplete="off" disabled>
         <button id="send" type="submit" disabled>Send</button>
       </form>
+      <div class="row" style="margin-top:8px">
+        <button id="mic" disabled>Mic: off</button>
+        <label><input id="speakOut" type="checkbox" checked> Speak agent replies</label>
+        <span id="voiceStatus" class="muted"></span>
+      </div>
       <div class="inject-box row" style="margin-top:12px">
         <strong>Demo only:</strong>
         <select id="injectKind">
@@ -59,6 +64,6 @@
     </section>
   </div>
 </main>
-<script src="/live.js"></script>
+<script type="module" src="/live.js"></script>
 </body>
 </html>
