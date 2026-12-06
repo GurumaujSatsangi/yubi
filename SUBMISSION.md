@@ -3,7 +3,7 @@
 **Candidate Name:** Gurumauj Satsangi
 **Institution and Roll:** VIT Vellore | 23BCE0474
 **GitHub URL:** https://github.com/GurumaujSatsangi/yubi
-**Target Commit Hash:** TBD
+**Target Commit Hash:** 49a9984377c03e9661e03721dcb8c2b91adc0a1a
 
 ## 1. Problem Definition
 AI voice agents make about 100,000 loan-recovery calls a day in India. One wrong sentence (a threat, a leak to a relative, an OTP request) harms the borrower and creates regulatory exposure. We need to audit every call and stop bad sentences *before* they are spoken.
