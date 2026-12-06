@@ -34,8 +34,13 @@ export type InsertResult = "accepted" | "duplicate" | "conflict";
 export class Store {
   readonly db: DatabaseSync;
 
-  constructor(path = ":memory:") {
+  /**
+   * synchronous: FULL (SQLite default) fsyncs every commit; NORMAL in WAL mode survives an
+   * app crash but can lose the last commits on power loss. Measured in bench-results/.
+   */
+  constructor(path = ":memory:", synchronous: "FULL" | "NORMAL" = (process.env.SQLITE_SYNCHRONOUS === "NORMAL" ? "NORMAL" : "FULL")) {
     this.db = new DatabaseSync(path);
+    this.db.exec(`PRAGMA synchronous = ${synchronous};`);
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA foreign_keys = ON;

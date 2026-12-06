@@ -1,0 +1,158 @@
+{
+  "env": {
+    "node": "v22.14.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": 12,
+    "memGB": 16,
+    "llm": "mock-deterministic-v1 (offline mock, NOT a real LLM)",
+    "workers": 4,
+    "date": "2026-12-06T05:11:48.935Z"
+  },
+  "phases": [
+    {
+      "sqliteSynchronous": "FULL",
+      "targetRate": 15,
+      "durationS": 20,
+      "connections": 1,
+      "requestsSent": 315,
+      "responses": 300,
+      "responses2xx": 300,
+      "achievedRps": 15,
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "httpLatencyMs": {
+        "p50": 4,
+        "p90": 8,
+        "p97_5": 18,
+        "p99": 33,
+        "max": 51
+      },
+      "callsStored": 301,
+      "verdicts": 301,
+      "failed": 0,
+      "duplicateVerdicts": 0,
+      "drainMsAfterLoad": 41,
+      "verdictLagMs": {
+        "p50": 4,
+        "p95": 7,
+        "p99": 14,
+        "max": 28
+      },
+      "engineMs": {
+        "p50": 1.27,
+        "p95": 2.29,
+        "p99": 3.56
+      }
+    },
+    {
+      "sqliteSynchronous": "FULL",
+      "targetRate": 150,
+      "durationS": 20,
+      "connections": 5,
+      "requestsSent": 2862,
+      "responses": 2712,
+      "responses2xx": 2712,
+      "achievedRps": 135.6,
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "httpLatencyMs": {
+        "p50": 18,
+        "p90": 47,
+        "p97_5": 99,
+        "p99": 156,
+        "max": 359
+      },
+      "callsStored": 2717,
+      "verdicts": 2717,
+      "failed": 0,
+      "duplicateVerdicts": 0,
+      "drainMsAfterLoad": 30,
+      "verdictLagMs": {
+        "p50": 3,
+        "p95": 6,
+        "p99": 16,
+        "max": 113
+      },
+      "engineMs": {
+        "p50": 1.13,
+        "p95": 1.69,
+        "p99": 2.26
+      }
+    },
+    {
+      "sqliteSynchronous": "NORMAL",
+      "targetRate": 15,
+      "durationS": 20,
+      "connections": 1,
+      "requestsSent": 315,
+      "responses": 300,
+      "responses2xx": 300,
+      "achievedRps": 15,
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "httpLatencyMs": {
+        "p50": 2,
+        "p90": 49,
+        "p97_5": 83,
+        "p99": 94,
+        "max": 103
+      },
+      "callsStored": 301,
+      "verdicts": 301,
+      "failed": 0,
+      "duplicateVerdicts": 0,
+      "drainMsAfterLoad": 15,
+      "verdictLagMs": {
+        "p50": 2,
+        "p95": 4,
+        "p99": 6,
+        "max": 33
+      },
+      "engineMs": {
+        "p50": 1.19,
+        "p95": 2.63,
+        "p99": 3.61
+      }
+    },
+    {
+      "sqliteSynchronous": "NORMAL",
+      "targetRate": 150,
+      "durationS": 20,
+      "connections": 5,
+      "requestsSent": 3150,
+      "responses": 3000,
+      "responses2xx": 3000,
+      "achievedRps": 150,
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "httpLatencyMs": {
+        "p50": 9,
+        "p90": 73,
+        "p97_5": 238,
+        "p99": 289,
+        "max": 382
+      },
+      "callsStored": 3005,
+      "verdicts": 3005,
+      "failed": 0,
+      "duplicateVerdicts": 0,
+      "drainMsAfterLoad": 8,
+      "verdictLagMs": {
+        "p50": 2,
+        "p95": 3,
+        "p99": 5,
+        "max": 367
+      },
+      "engineMs": {
+        "p50": 1.03,
+        "p95": 2,
+        "p99": 3.05
+      }
+    }
+  ]
+}
